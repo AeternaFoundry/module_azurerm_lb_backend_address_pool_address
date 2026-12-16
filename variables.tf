@@ -36,6 +36,30 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_backend_address_pool_addresses : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.backend_address_pool_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_backend_address_pool_addresses : (
+        v.virtual_network_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.virtual_network_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_backend_address_pool_addresses : (
+        v.backend_address_ip_configuration_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.backend_address_ip_configuration_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
